@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>TaxLab | Rules vs LLMs</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#calculator" aria-label="TaxLab Calculator"><img src="/favicon.svg" alt="">TaxLab</a>
+  <nav aria-label="Main navigation">
+    <button type="button" class="nav-btn active" data-page="calculator" aria-current="page">Calculator</button>
+    <button type="button" class="nav-btn" data-page="benchmark">Benchmark</button>
+  </nav>
+  <div class="connection" id="connection"><span class="dot"></span><span>Connecting…</span></div>
+</header>
+
+<main>
+  <section id="calculator-page" aria-labelledby="calculator-heading">
+    <div class="page-heading">
+      <div>
+        <h1 id="calculator-heading">Compare your tax regimes</h1>
+        <p>Calculate old and new regime liability using the same profile.</p>
+      </div>
+      <div class="toolbar">
+        <label class="sr-only" for="fy">Financial year</label>
+        <select id="fy"><option value="2024-25">FY 2024–25</option><option value="2025-26">FY 2025–26</option></select>
+        <label class="sr-only" for="method">Calculation engine</label>
+        <select id="method"><option value="rules">Hand-coded rules</option><option value="compiled">LLM-compiled rules</option><option value="llm">Direct Gemini calculation</option><option value="all">Compare all three engines</option></select>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Financial profile</h2>
+        <p id="engine-help" class="engine-help"></p>
+        <div class="segmented" role="group" aria-label="Profile input type">
+          <button type="button" id="structured-tab" class="selected" aria-pressed="true">Structured</button>
+          <button type="button" id="text-tab" aria-pressed="false">Plain language</button>
+        </div>
+
+        <form id="tax-form" novalidate>
+          <div id="structured-form">
+            <div class="field">
+              <label for="gross">Annual gross salary <span class="info" title="Annual gross salary, not CTC or take-home pay.">i</span></label>
+              <div class="money-input"><span aria-hidden="true">₹</span><input id="gross" data-number inputmode="numeric" value="12,00,000" autocomplete="off"></div>
+            </div>
+            <div class="field">
+              <label for="age">Age <span class="info" title="Age at the end of the financial year.">i</span></label>
+              <input id="age" type="number" min="0" max="120" value="35">
+            </div>
+            <div class="field">
+              <label for="resident">Residency</label>
+              <select id="resident"><option value="true">India resident</option><option value="false">Non-resident</option><option value="" disabled>Select residency</option></select>
+            </div>
+            <details id="deductions" class="deductions">
+              <summary>Exemptions and deductions</summary>
+              <div class="details-content">
+                <p class="muted small">Enter annual eligible amounts. Enter 0 where no deduction or exemption applies.</p>
+                <h3>House rent allowance</h3>
+                <div class="field"><label for="hra_received">HRA received (₹)</label><input id="hra_received" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="hra_salary">HRA salary — basic + qualifying DA (₹)</label><input id="hra_salary" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="rent">Annual rent paid (₹)</label><input id="rent" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="metro">HRA city type</label><select id="metro"><option value="false">Non-metro / not applicable</option><option value="true">Metro (Delhi, Mumbai, Kolkata, Chennai)</option><option value="" disabled>Select city type</option></select></div>
+                <h3>Investments and insurance</h3>
+                <div class="field"><label for="c80">Eligible Section 80C (₹)</label><input id="c80" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="nps">Eligible NPS — Section 80CCD(1B) (₹)</label><input id="nps" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="medical_self">Self / family medical insurance (₹)</label><input id="medical_self" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="senior_self">Self / family covers senior resident?</label><select id="senior_self"><option value="false">No / not applicable</option><option value="true">Yes</option><option value="" disabled>Confirm</option></select></div>
+                <div class="field"><label for="medical_parents">Parents' medical insurance (₹)</label><input id="medical_parents" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="senior_parents">Parents include senior citizen?</label><select id="senior_parents"><option value="false">No / not applicable</option><option value="true">Yes</option><option value="" disabled>Confirm</option></select></div>
+                <div class="field"><label for="preventive_self">Self / family preventive check-up (₹)</label><input id="preventive_self" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="preventive_parents">Parents' preventive check-up (₹)</label><input id="preventive_parents" data-number inputmode="numeric" value="0"></div>
+                <h3>Home loan</h3>
+                <div class="field"><label for="home_interest">Eligible self-occupied home loan interest (₹)</label><input id="home_interest" data-number inputmode="numeric" value="0"></div>
+                <div class="field"><label for="home_large_cap">Eligible for qualifying ₹2 lakh cap?</label><select id="home_large_cap"><option value="false">No / not applicable</option><option value="true">Yes</option><option value="" disabled>Confirm</option></select></div>
+              </div>
+            </details>
+          </div>
+          <div id="plain-form" hidden>
+            <div class="field">
+              <label for="description">Describe your financial situation</label>
+              <textarea id="description" rows="7" maxlength="12000" placeholder="Gross salary 12 lakh, age 35, resident, salary only, no deductions"></textarea>
+              <p class="muted small">Use English or Hinglish. State gross annual salary, age, residency, and eligible claims (or explicitly say no deductions).</p>
+            </div>
+            <div class="field" id="extractor-field">
+              <label for="extractor">Plain-language understanding</label>
+              <select id="extractor"><option value="llm">Gemini extraction + review</option><option value="rules">Offline keyword parser</option></select>
+            </div>
+            <div class="example-row">
+              <button type="button" class="text-btn" id="complete-example">Complete example</button>
+              <button type="button" class="text-btn" id="incomplete-example">Incomplete example</button>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="scope" checked><span>Salary-only income; all claims eligible <span class="info" title="No other income heads, and any amounts claimed meet eligibility conditions.">i</span></span></label>
+          <div id="llm-consent-container" class="notice" hidden>
+            <label class="check-row"><input type="checkbox" id="llm-consent"><span>I agree to send my description or financial profile to Gemini. Model-calculated taxes are experimental.</span></label>
+            <p id="llm-status" class="muted small"></p>
+          </div>
+          <p id="form-error" class="error-message" role="alert" hidden></p>
+          <button type="submit" class="primary full" id="calculate">Calculate tax</button>
+          <button type="button" class="secondary full" id="load-example">Load example</button>
+        </form>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="comparison-heading" aria-live="polite">
+        <h2 id="comparison-heading">Tax comparison</h2>
+        <div id="result-loading" class="state"><div class="spinner"></div><p>Calculating example…</p></div>
+        <div id="result-empty" class="state" hidden><p>Enter a financial profile and calculate tax to see both regimes.</p></div>
+        <div id="result-stale" class="notice" hidden>Inputs have changed. Calculate tax to refresh the result.</div>
+        <div id="clarification" class="clarification" hidden>
+          <h3>Let’s confirm your financial details</h3>
+          <p id="review-intro">Check the information below. We will not calculate from unexplained assumptions.</p>
+          <ul id="questions"></ul>
+          <button type="button" id="review-partial" class="secondary">Review extracted fields in form</button>
+        </div>
+        <div id="results" hidden>
+          <div id="result-warning" class="notice" hidden></div>
+          <div class="answer-card" aria-label="Plain-language tax answer">
+            <div class="answer-label">Your tax answer</div>
+            <h3 id="answer-title"></h3>
+            <p id="answer-summary"></p>
+            <ul id="answer-details"></ul>
+            <p id="answer-note" class="muted small"></p>
+          </div>
+          <section id="engine-comparison" class="engine-comparison" hidden>
+            <h3>Same profile, three approaches</h3>
+            <p class="muted small">Each engine runs independently. A disagreement is displayed, not corrected silently.</p>
+            <div class="table-wrap"><table><thead><tr><th>Engine</th><th>Old tax</th><th>New tax</th><th>Latency</th><th>Audit</th><th>Details</th></tr></thead><tbody id="engine-rows"></tbody></table></div>
+          </section>
+          <div class="compare-grid">
+            <article id="old-card" class="regime">
+              <div class="regime-label">Old regime</div>
+              <strong id="old-tax" class="tax-number">—</strong>
+              <div class="bar-track"><div id="old-bar" class="bar"></div></div>
+            </article>
+            <article id="new-card" class="regime">
+              <div class="regime-label">New regime</div>
+              <strong id="new-tax" class="tax-number">—</strong>
+              <div class="bar-track"><div id="new-bar" class="bar"></div></div>
+            </article>
+          </div>
+          <div class="difference"><span id="difference-label">Difference</span><strong id="difference-amount">—</strong></div>
+          <div class="audit-heading"><h2>Calculation audit</h2><span id="result-meta" class="muted small"></span></div>
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead><tr><th scope="col">Component</th><th scope="col">Old regime</th><th scope="col">New regime</th></tr></thead>
+              <tbody id="audit-rows"></tbody>
+            </table>
+          </div>
+          <div class="result-actions">
+            <details id="trace">
+              <summary>View slab-level calculation</summary>
+              <div id="trace-content"></div>
+            </details>
+            <button class="download" id="download-result" type="button">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+              Download JSON
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="benchmark-page" hidden aria-labelledby="benchmark-heading">
+    <div class="page-heading">
+      <div><h1 id="benchmark-heading">Compare engines</h1><p>Measured correctness, determinism and latency from the Project A fixture suite.</p></div>
+      <button id="run-benchmark" type="button" class="primary">Run offline benchmark</button>
+    </div>
+    <div id="benchmark-status" class="notice" role="status">Loading saved results…</div>
+    <div id="benchmark-content" hidden>
+      <div class="metric-grid">
+        <article class="panel metric"><span>Local financial profiles</span><strong id="suite-count">—</strong><small>Frozen, independently implemented reference</small></article>
+        <article class="panel metric"><span>Parser scenarios correct</span><strong id="parser-count">—</strong><small>Ready or clarify classification</small></article>
+        <article class="panel metric"><span>Official calculator verification</span><strong id="official-count">—</strong><small id="official-note">Pending manual cross-checks</small></article>
+      </div>
+      <section class="panel benchmark-panel">
+        <div class="audit-heading"><h2>Implementation comparison</h2><button type="button" class="download" id="download-benchmark">Download JSON</button></div>
+        <div class="table-wrap"><table class="bench-table"><thead><tr><th>Engine</th><th>FY</th><th>Exact / attempted</th><th>Accuracy</th><th>P95 latency</th><th>Repeat ×10</th><th>API / 1k calls</th></tr></thead><tbody id="bench-rows"></tbody></table></div>
+        <p class="muted small">Local fixture agreement is not official-calculator verification. Latency excludes browser/network overhead. $0 API excludes infrastructure; live Gemini cost needs configured pricing.</p>
+      </section>
+      <section class="panel benchmark-panel">
+        <h2>Stale-rule regression</h2>
+        <p class="muted">Applying FY 2024–25 rules to FY 2025–26 inputs can silently produce wrong tax.</p>
+        <div id="stale-rows" class="stale-rows"></div>
+      </section>
+    </div>
+
+    <section class="panel benchmark-panel" aria-labelledby="sandbox-heading">
+      <div class="audit-heading"><h2 id="sandbox-heading">Rule-change sandbox</h2><span class="hypothetical">Hypothetical</span></div>
+      <p class="muted">Demonstrate a new-regime standard deduction change without modifying the approved rules. Uses the current structured financial profile.</p>
+      <div class="scenario-controls">
+        <div class="field"><label for="scenario-fy">Financial year</label><select id="scenario-fy"><option value="2024-25">FY 2024–25</option><option value="2025-26" selected>FY 2025–26</option></select></div>
+        <div class="field"><label for="scenario-standard">Hypothetical standard deduction (₹)</label><input id="scenario-standard" data-number inputmode="numeric" value="80,000"></div>
+        <button type="button" id="run-scenario" class="primary">Compare change</button>
+      </div>
+      <div id="scenario-result" role="status"></div>
+    </section>
+  </section>
+  <footer>Assignment demo · Not a tax filing calculator</footer>
+</main>
+</body>
+</html>

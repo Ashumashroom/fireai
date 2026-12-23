@@ -1,0 +1,6 @@
+{
+  "provenance":"ChatGPT-authored declarative candidate from the official source digest, tested against independent fixtures; Gemini compilation and human review pending.",
+  "old":{"standard":50000,"slabs":[[250000,0],[500000,5],[1000000,20],[null,30]],"age_exemptions":[[60,300000],[80,500000]],"rebate_limit":500000,"rebate_cap":12500,"rebate_relief":false,"surcharge":[[5000000,10],[10000000,15],[20000000,25],[50000000,37]],"hra_metro_pct":50,"hra_nonmetro_pct":40,"hra_rent_floor_pct":10,"deduction_caps":{"c80":150000,"nps":50000,"medical":25000,"senior_medical":50000,"preventive":5000,"home":30000,"home_qualifying":200000},"cess_pct":4},
+  "2024-25":{"standard":75000,"slabs":[[300000,0],[700000,5],[1000000,10],[1200000,15],[1500000,20],[null,30]],"age_exemptions":[],"rebate_limit":700000,"rebate_cap":25000,"rebate_relief":true,"surcharge":[[5000000,10],[10000000,15],[20000000,25]],"cess_pct":4},
+  "2025-26":{"standard":75000,"slabs":[[400000,0],[800000,5],[1200000,10],[1600000,15],[2000000,20],[2400000,25],[null,30]],"age_exemptions":[],"rebate_limit":1200000,"rebate_cap":60000,"rebate_relief":true,"surcharge":[[5000000,10],[10000000,15],[20000000,25]],"cess_pct":4}
+}

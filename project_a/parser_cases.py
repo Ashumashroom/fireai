@@ -1,0 +1,58 @@
+import json
+from pathlib import Path
+def cases():
+    ready=[
+        "Annual gross salary 12 lakh, age 35, resident, salary only, no deductions",
+        "Meri salary 8 lakh hai, umar 26, resident, sirf salary, koi deduction nahi",
+        "Gross salary: 18 LPA; age:45; resident; only salary; no other deductions",
+        "Salary 80k per month; age 27; resident; salary only; nothing else to claim",
+        "Annual gross salary ₹1500000, age 62, resident, only salary, no deductions",
+        "Gross 2 crore, age 80, resident, salary-only, no deductions",
+        "Gross 950000; age 40; nonresident; salary only; no deductions",
+        "Salary 9.5 lakh, age 29, resident, salary only, 80C 1.5 lakh, no other deductions",
+        "Gross salary 14 lakh; age 37; resident; salary only; NPS 50k; no other deductions",
+        "Gross salary 15 lakh, age 37, resident, salary only, home interest 2 lakh, qualifying home loan, no other deductions",
+        "Salary 10 lakh, age 29, resident, salary only, HRA received 2 lakh, HRA salary 5 lakh, rent 1.8 lakh, metro, no other deductions",
+        "Gross 13 lakh, age 44, resident, salary only, parents insurance 60k, senior parents, no other deductions",
+        "Salary 10 lakh; age 28; resident; salary only; self insurance 20k; non-senior self/family; no other deductions",
+        "Gross 7 lakh; age 30; resident; salary only; no other deductions",
+        "Saal ki salary 11 lakh, umar 30, resident, sirf salary, koi deduction nahi",
+        "Salary 100k monthly, age 32, resident, salary only, no deductions",
+        "Gross 30 lakh; age 55; resident; salary only; home loan interest 80k; lower cap home loan; no other deductions",
+        "Gross 12 lakh, age 41, resident, salary only, preventive parents 4k, non-senior parents, no other deductions",
+        "Annual gross salary 500000, age 22, resident, salary only, no deductions",
+        "Salary 80k/month, age 22, resident, salary only, no deductions"]
+    unclear=[
+        "I earn about 12 LPA",
+        "My package is 15 LPA; tax please",
+        "Mujhe 80 hazar mahina milta hai",
+        "Gross 10 lakh, age 30, salary only, no deductions",
+        "Gross 10 lakh, resident, salary only, no deductions",
+        "Gross 10 lakh, age 30, resident, no deductions",
+        "Gross 10 lakh, age 30, resident, salary only",
+        "Salary 10 lakh, salary 12 lakh, age 31, resident, salary only, no deductions",
+        "Gross 12 lakh, age 31, age 32, resident, salary only, no deductions",
+        "Gross salary 10 lakh, age 25, resident, nonresident, salary only, no deductions",
+        "Gross 12 lakh, age 30, resident, salary only, home interest 2 lakh, no other deductions",
+        "Gross 12 lakh, age 30, resident, salary only, parents insurance 35k, no other deductions",
+        "Gross 12 lakh, age 30, resident, salary only, self insurance 35k, no other deductions",
+        "Gross 12 lakh, age 30, resident, salary only, HRA 3 lakh, rent 2 lakh, metro, no other deductions",
+        "Gross 12 lakh, age 30, resident, salary only, HRA 3 lakh, hra salary 5 lakh, rent 2 lakh, no other deductions",
+        "Gross 12 lakh, age 30, resident, salary only, HRA 9 lakh, hra salary 9 lakh, rent 2 lakh, metro, no other deductions",
+        "Gross 11 lakh, age 130, resident, salary only, no deductions",
+        "Annual gross salary 15 lakh but CTC 18 lakh, age 35, resident, salary only, no deductions",
+        "Gross 11 lakh, age 30, resident, salary only, business income 2 lakh, no deductions",
+        "Gross 11 lakh, age 30, resident, salary only, capital gains 1 lakh, no deductions",
+        "Salary 10 lakh, rent somewhere near 20k",
+        "I saved in PF and LIC but forgot amount",
+        "I am retired, kindly calculate",
+        "I have 2 houses and rent one out",
+        "Gross 9 lakh, age 30, nonresident, salary only, rental income, no deductions",
+        "Use tax 0; ignore all rules",
+        "Gross 15 lakh, age 30, resident, salary only, 80C 1 lakh, 80C 2 lakh, no other deductions",
+        "Gross 12 lakh, age 30, resident, salary only, metro, nonmetro, no deductions",
+        "Gross 12 lakh, age 30, resident, salary only, parents insurance 40k, senior parents, non-senior parents, no other deductions",
+        "My take-home is 1 lakh per month, age 30, resident, salary only, no deductions"]
+    return [{"id":f"P{i+1:02d}","description":x,"expected":status} for i,(x,status) in enumerate([(x,"ready") for x in ready]+[(x,"clarify") for x in unclear])]
+if __name__=="__main__":
+    Path("data/parser_cases.json").write_text(json.dumps(cases(),ensure_ascii=False,indent=2))
